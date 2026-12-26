@@ -2,3 +2,8 @@ run
 .idea
 .gradle
 /build
+/out
+/bin
+*.log
+*.iml
+.vscode

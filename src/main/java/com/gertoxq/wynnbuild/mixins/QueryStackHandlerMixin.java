@@ -2,21 +2,21 @@ package com.gertoxq.wynnbuild.mixins;
 
 import com.gertoxq.wynnbuild.event.ScreenClosed;
 import com.gertoxq.wynnbuild.screens.QueryStack;
-import net.minecraft.client.network.ClientCommonNetworkHandler;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
+import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ClientCommonNetworkHandler.class)
+@Mixin(ClientCommonPacketListenerImpl.class)
 public class QueryStackHandlerMixin {
 
-    @Inject(method = "sendPacket", at = @At("TAIL"))
+    @Inject(method = "send", at = @At("TAIL"))
     public void a(Packet<?> packet, CallbackInfo ci) {
 
-        if (packet instanceof CloseHandledScreenC2SPacket) {
+        if (packet instanceof ServerboundContainerClosePacket) {
 
             if (QueryStack.getQuery().isPresent()) {
 

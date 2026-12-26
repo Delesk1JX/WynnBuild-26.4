@@ -90,7 +90,8 @@ public class CustomCoder {
         String gearName = item.getName();
         appendString(customVec, gearName, "name");
 
-        int tierBit = Data.gearTiers.indexOf(tier);
+        // Wynntils 5 removed the SET tier; keep the legacy tier bit layout used by WynnBuilder.
+        int tierBit = tier == GearTier.CRAFTED ? 7 : Data.gearTiers.indexOf(tier);
         appendIdIdx(customVec, "tier");
         customVec.append(tierBit, CUSTOM_ENC.ITEM_TIER_BITLEN());
 

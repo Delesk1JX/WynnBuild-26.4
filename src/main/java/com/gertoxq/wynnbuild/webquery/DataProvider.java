@@ -23,7 +23,7 @@ public abstract class DataProvider<T> {
 
     public static final Gson gson = new GsonBuilder().setPrettyPrinting()
             .registerTypeAdapter(BuilderAbilitySchema.class, new AbilityDeserializer()).create();
-    static final File cacheDir = new File(McUtils.mc().runDirectory, "cache/" + WynnBuild.MOD_ID);
+    static final File cacheDir = new File(McUtils.mc().gameDirectory, "cache/" + WynnBuild.MOD_ID);
     public static Set<String> loadedProviders = new HashSet<>();
     protected final File cacheFile;
     protected final Type dataType;

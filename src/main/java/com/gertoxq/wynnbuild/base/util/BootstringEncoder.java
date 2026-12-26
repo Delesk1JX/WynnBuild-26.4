@@ -1,6 +1,6 @@
 package com.gertoxq.wynnbuild.base.util;
 
-import net.minecraft.util.Pair;
+
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -39,7 +39,10 @@ public class BootstringEncoder {
         return Math.max(tmin, Math.min(b * (i + 1) - bias, tmax));
     }
 
-    private Pair<Integer, String> decodeVLI(String str, int bias) {
+    private record VLI(int value, String rest) {
+    }
+
+    private VLI decodeVLI(String str, int bias) {
         int i = 0;
         int w = 1;
         int res = 0;
@@ -54,7 +57,7 @@ public class BootstringEncoder {
             w *= b - t;
             i++;
         }
-        return new Pair<>(res, str.substring(i + 1));
+        return new VLI(res, str.substring(i + 1));
     }
 
     private String encodeVLI(int value, int bias) {
@@ -154,9 +157,9 @@ public class BootstringEncoder {
         boolean firstIteration = true;
 
         while (!deltaStr.isEmpty()) {
-            Pair<Integer, String> p = decodeVLI(deltaStr, bias);
-            int delta = p.getLeft();
-            deltaStr = p.getRight();
+            VLI p = decodeVLI(deltaStr, bias);
+            int delta = p.value();
+            deltaStr = p.rest();
 
             i += delta;
             n += i / (codepoints.size() + 1);

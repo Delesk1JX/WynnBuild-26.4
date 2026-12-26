@@ -11,12 +11,11 @@ import com.wynntils.models.items.items.game.CraftedGearItem;
 import com.wynntils.models.items.items.game.GearItem;
 import com.wynntils.utils.mc.McUtils;
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.InteractionHand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,7 +40,7 @@ public class WynnBuild implements ModInitializer {
     }
 
     public static void buildMainHand() {
-        buildItemStackCustom(McUtils.player().getStackInHand(Hand.MAIN_HAND));
+        buildItemStackCustom(McUtils.player().getItemInHand(InteractionHand.MAIN_HAND));
     }
 
     public static void buildItemStackCustom(ItemStack itemStack) {
@@ -75,7 +74,7 @@ public class WynnBuild implements ModInitializer {
 
         if (Models.AbilityTree.getUnlockedAbilities().isEmpty() || forceRefetchAtree) {
             if (Models.AbilityTree.getUnlockedAbilities().isEmpty()) {
-                WynnBuild.message(Text.literal("Querying ability tree...").styled(style -> style.withColor(Formatting.GRAY)));
+                WynnBuild.message(Component.literal("Querying ability tree...").withStyle(style -> style.withColor(ChatFormatting.GRAY)));
             }
             query.next(QueryStack.ContainerType.ATREE);
         }
@@ -87,8 +86,8 @@ public class WynnBuild implements ModInitializer {
     }
 
     public static void displayErr(String errorMessage) {
-        WynnBuild.message(Text.literal(errorMessage).styled(style -> style.withColor(Formatting.RED)));
-        McUtils.mc().getSoundManager().play(PositionedSoundInstance.ambient(SoundEvents.BLOCK_ANVIL_LAND));
+        WynnBuild.message(Component.literal(errorMessage).withStyle(style -> style.withColor(ChatFormatting.RED)));
+        McUtils.playSoundAmbient(SoundEvents.ANVIL_LAND);
     }
 
     public static void warn(String format, Object... args) {
@@ -111,7 +110,7 @@ public class WynnBuild implements ModInitializer {
 
     public static void debugClient(String message) {
         if (debug) {
-            message(Text.literal("[DEBUG] ").styled(style -> style.withBold(true).withColor(Formatting.GOLD)).append(Text.literal(message).styled(style -> style.withBold(false).withColor(Formatting.WHITE))));
+            message(Component.literal("[DEBUG] ").withStyle(style -> style.withBold(true).withColor(ChatFormatting.GOLD)).append(Component.literal(message).withStyle(style -> style.withBold(false).withColor(ChatFormatting.WHITE))));
         }
     }
 
@@ -123,9 +122,9 @@ public class WynnBuild implements ModInitializer {
         return debug;
     }
 
-    public static void message(Text text) {
+    public static void message(Component text) {
         assert McUtils.player() != null : "Cannot send message, there is no player";
-        McUtils.player().sendMessage(text, false);
+        McUtils.sendMessageToClient(text);
     }
 
     @Override

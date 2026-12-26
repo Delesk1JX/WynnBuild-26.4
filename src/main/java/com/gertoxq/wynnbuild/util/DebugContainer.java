@@ -8,10 +8,12 @@ import com.wynntils.utils.mc.LoreUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.wynn.ItemUtils;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.item.ItemStack;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,17 +26,15 @@ public class DebugContainer {
 
     private static final SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
 
-    public static void snapshotContainer(GenericContainerScreen screen) {
-        MinecraftClient client = McUtils.mc();
-        var handler = screen.getScreenHandler();
-        var registryOps = client.getNetworkHandler()
-                .getRegistryManager()
-                .getOps(JsonOps.INSTANCE);
+    public static void snapshotContainer(ContainerScreen screen) {
+        Minecraft client = McUtils.mc();
+        var handler = screen.getMenu();
+        var registryOps = RegistryOps.create(JsonOps.INSTANCE, client.getConnection().registryAccess());
 
         JsonArray itemsArray = new JsonArray();
 
         for (int i = 0; i < handler.slots.size(); i++) {
-            ItemStack stack = handler.slots.get(i).getStack();
+            ItemStack stack = handler.slots.get(i).getItem();
 
             if (stack.isEmpty()) continue;
 
@@ -66,17 +66,19 @@ public class DebugContainer {
 
     public static void snapshotItem() {
         if (McUtils.screen() == null) return;
-        if (!(McUtils.screen() instanceof HandledScreen<?> screen) || screen.focusedSlot == null) return;
+        if (!(McUtils.screen() instanceof AbstractContainerScreen<?> screen)) return;
 
-        ItemStack stack = screen.focusedSlot.getStack();
+        SlotWidget hoveredSlot = ((com.gertoxq.wynnbuild.mixins.AbstractContainerScreenAccessor) screen).wynnbuild$getHoveredSlot();
+        if (hoveredSlot == null) return;
 
-        var registryOps = McUtils.mc().getNetworkHandler()
-                .getRegistryManager()
-                .getOps(JsonOps.INSTANCE);
+        ItemStack stack = hoveredSlot.slot().getItem();
+        if (stack.isEmpty()) return;
+
+        var registryOps = RegistryOps.create(JsonOps.INSTANCE, McUtils.mc().getConnection().registryAccess());
 
         JsonObject itemObj = new JsonObject();
         var encoded = ItemStack.CODEC
-                .encodeStart(registryOps, screen.focusedSlot.getStack())
+                .encodeStart(registryOps, stack)
                 .getOrThrow();
 
         JsonArray loreArray = new JsonArray();
@@ -96,6 +98,7 @@ public class DebugContainer {
             Path configDir = FabricLoader.getInstance().getGameDir();
             Path file = configDir.resolve("debug/" + name + "_" + formatter.format(new Date()) + ".json");
 
+            Files.createDirectories(file.getParent());
             Files.writeString(
                     file,
                     new GsonBuilder().setPrettyPrinting().create().toJson(json),

@@ -14,11 +14,11 @@ import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.loadout.type.LoadoutType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.HoverEvent;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
@@ -26,12 +26,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.gertoxq.wynnbuild.WynnBuild.getConfig;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 public class CommandRegistry {
 
-    public static void init(MinecraftClient client) {
+    public static void init(Minecraft client) {
 
         registerSimpleCommand("withAtreeRefresh", () -> WynnBuild.buildWithArgs(true));
         registerCommand(loadoutCommand("loadout"));
@@ -97,36 +97,36 @@ public class CommandRegistry {
     }
 
     public static void showHelpMessage() {
-        WynnBuild.message(Text.literal("\tWelcome to WynnBuild! Instructions ")
-                .append(Text.literal("HERE").styled(style -> style.withUnderline(true)
-                        .withHoverEvent(new HoverEvent.ShowText(Text.literal("Click for Modrinth page")))
+        WynnBuild.message(Component.literal("\tWelcome to WynnBuild! Instructions ")
+                .append(Component.literal("HERE").withStyle(style -> style.withUnderlined(true)
+                        .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click for Modrinth page")))
                         .withClickEvent(new ClickEvent.OpenUrl(URI.create("https://modrinth.com/mod/wynnbuild")))))
-                .styled(style -> style.withColor(Formatting.GOLD)));
+                .withStyle(style -> style.withColor(ChatFormatting.GOLD)));
     }
 
-    public static void openConfigScreen(MinecraftClient client) {
-        client.send(() -> client.setScreen(new ConfigScreen(client.currentScreen)));
+    public static void openConfigScreen(Minecraft client) {
+        client.execute(() -> client.gui.setScreen(new ConfigScreen(client.gui.screen())));
     }
 
     public static void toggleDebugNotifyClient() {
         WynnBuild.toggleDebug();
-        WynnBuild.message(Text.literal("Debug mode is now " + (WynnBuild.isDebug() ? "enabled" : "disabled")).styled(style -> style.withColor(WynnBuild.isDebug() ? Formatting.GREEN : Formatting.RED)));
+        WynnBuild.message(Component.literal("Debug mode is now " + (WynnBuild.isDebug() ? "enabled" : "disabled")).withStyle(style -> style.withColor(WynnBuild.isDebug() ? ChatFormatting.GREEN : ChatFormatting.RED)));
     }
 
     public static void showIssueMsg() {
-        WynnBuild.message(Text.literal("If your build did not generate correctly, try ")
-                .append(Text.literal("reloading the cache").styled(style -> style.withUnderline(true).withClickEvent(
+        WynnBuild.message(Component.literal("If your build did not generate correctly, try ")
+                .append(Component.literal("reloading the cache").withStyle(style -> style.withUnderlined(true).withClickEvent(
                         new ClickEvent.SuggestCommand("/build reloadcache"))))
                 .append(" or ")
-                .append(Text.literal("fetching the ability tree").styled(style -> style.withUnderline(true).withClickEvent(
+                .append(Component.literal("fetching the ability tree").withStyle(style -> style.withUnderlined(true).withClickEvent(
                         new ClickEvent.SuggestCommand("/build readtree")
                 )))
                 .append(" and try again. If neither work or you have other issues, ")
-                .append(Text.literal("join the discord").styled(style -> style.withUnderline(true).withClickEvent(
+                .append(Component.literal("join the discord").withStyle(style -> style.withUnderlined(true).withClickEvent(
                                 new ClickEvent.OpenUrl(URI.create("https://discord.gg/5aPfDYGMKm")))
                         .withHoverEvent(
-                                new HoverEvent.ShowText(Text.literal("https://discord.gg/5aPfDYGMKm"))))
-                ).styled(style -> style.withColor(Formatting.GRAY)));
+                                new HoverEvent.ShowText(Component.literal("https://discord.gg/5aPfDYGMKm"))))
+                ).withStyle(style -> style.withColor(ChatFormatting.GRAY)));
     }
 
     public static ArgumentBuilder<FabricClientCommandSource, ?> importAbilityTreeCommand(String name) {
@@ -153,20 +153,20 @@ public class CommandRegistry {
                             SavableAbilityTree abilityTree = Build.AbilityTree.decode(treeCode, classType);
                             Services.loadout.saveAbilityTreeLoadout(loadoutName, abilityTree);
 
-                            Text importMessage = Text.literal("\nImported ")
-                                    .styled(style -> style.withColor(Formatting.GRAY))
-                                    .append(Text.literal(classType.getName())
-                                            .styled(style -> style.withColor(Formatting.AQUA)))
-                                    .append(Text.literal(" tree under the name ")
-                                            .styled(style -> style.withColor(Formatting.GRAY)))
-                                    .append(Text.literal(loadoutName)
-                                            .styled(style -> style.withColor(Formatting.WHITE)))
-                                    .append(Text.literal(". Check it out inside the Wynntils ")
-                                            .styled(style -> style.withColor(Formatting.GRAY)))
-                                    .append(Text.literal("Ability Tree Loadouts")
-                                            .styled(style -> style.withColor(Formatting.GREEN)))
-                                    .append(Text.literal(".\n")
-                                            .styled(style -> style.withColor(Formatting.GRAY)));
+                            Component importMessage = Component.literal("\nImported ")
+                                    .withStyle(style -> style.withColor(ChatFormatting.GRAY))
+                                    .append(Component.literal(classType.getName())
+                                            .withStyle(style -> style.withColor(ChatFormatting.AQUA)))
+                                    .append(Component.literal(" tree under the name ")
+                                            .withStyle(style -> style.withColor(ChatFormatting.GRAY)))
+                                    .append(Component.literal(loadoutName)
+                                            .withStyle(style -> style.withColor(ChatFormatting.WHITE)))
+                                    .append(Component.literal(". Check it out inside the Wynntils ")
+                                            .withStyle(style -> style.withColor(ChatFormatting.GRAY)))
+                                    .append(Component.literal("Ability Tree Loadouts")
+                                            .withStyle(style -> style.withColor(ChatFormatting.GREEN)))
+                                    .append(Component.literal(".\n")
+                                            .withStyle(style -> style.withColor(ChatFormatting.GRAY)));
                             WynnBuild.message(importMessage);
                             return 1;
                         }))));
@@ -201,39 +201,39 @@ public class CommandRegistry {
     }
 
     private static void showSuccessfulAtreeEncoding(String encodedStr, String loadoutName) {
-        Text message = Text.literal("\nExported loadout ")
-                .styled(style -> style.withColor(Formatting.GREEN))
-                .append(Text.literal(loadoutName)
-                        .styled(style -> style.withColor(Formatting.WHITE)))
-                .append(Text.literal("\n"))
-                .append(Text.literal("Encoded Hash: ")
-                        .styled(style -> style.withColor(Formatting.GRAY)))
-                .append(Text.literal(encodedStr)
-                        .styled(style -> style.withColor(Formatting.YELLOW)))
-                .append(Text.literal("\n"))
-                .append(Text.literal("[ Copy Hash ]")
-                        .styled(style -> style
-                                .withColor(Formatting.AQUA)
+        Component message = Component.literal("\nExported loadout ")
+                .withStyle(style -> style.withColor(ChatFormatting.GREEN))
+                .append(Component.literal(loadoutName)
+                        .withStyle(style -> style.withColor(ChatFormatting.WHITE)))
+                .append(Component.literal("\n"))
+                .append(Component.literal("Encoded Hash: ")
+                        .withStyle(style -> style.withColor(ChatFormatting.GRAY)))
+                .append(Component.literal(encodedStr)
+                        .withStyle(style -> style.withColor(ChatFormatting.YELLOW)))
+                .append(Component.literal("\n"))
+                .append(Component.literal("[ Copy Hash ]")
+                        .withStyle(style -> style
+                                .withColor(ChatFormatting.AQUA)
                                 .withBold(true)
-                                .withUnderline(true)
+                                .withUnderlined(true)
                                 .withHoverEvent(new HoverEvent.ShowText(
-                                        Text.literal("Click to copy to clipboard")
-                                                .styled(s -> s.withColor(Formatting.WHITE))
+                                        Component.literal("Click to copy to clipboard")
+                                                .withStyle(s -> s.withColor(ChatFormatting.WHITE))
                                 ))
                                 .withClickEvent(new ClickEvent.CopyToClipboard(encodedStr))
                         )
                 )
-                .append(Text.literal("\n"))
-                .append(Text.literal("Paste this hash into the ")
-                        .styled(style -> style.withColor(Formatting.GRAY)))
-                .append(Text.literal("Ability Tree")
-                        .styled(style -> style.withColor(Formatting.WHITE)))
-                .append(Text.literal(" section on the ")
-                        .styled(style -> style.withColor(Formatting.GRAY)))
-                .append(Text.literal("WynnBuilder")
-                        .styled(style -> style.withColor(Formatting.GREEN)))
-                .append(Text.literal(" website.\n")
-                        .styled(style -> style.withColor(Formatting.GRAY)));
+                .append(Component.literal("\n"))
+                .append(Component.literal("Paste this hash into the ")
+                        .withStyle(style -> style.withColor(ChatFormatting.GRAY)))
+                .append(Component.literal("Ability Tree")
+                        .withStyle(style -> style.withColor(ChatFormatting.WHITE)))
+                .append(Component.literal(" section on the ")
+                        .withStyle(style -> style.withColor(ChatFormatting.GRAY)))
+                .append(Component.literal("WynnBuilder")
+                        .withStyle(style -> style.withColor(ChatFormatting.GREEN)))
+                .append(Component.literal(" website.\n")
+                        .withStyle(style -> style.withColor(ChatFormatting.GRAY)));
         WynnBuild.message(message);
     }
 }

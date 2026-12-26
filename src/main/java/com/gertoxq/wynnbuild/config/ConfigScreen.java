@@ -1,26 +1,27 @@
 package com.gertoxq.wynnbuild.config;
 
 import com.gertoxq.wynnbuild.build.Build;
-import com.gertoxq.wynnbuild.screens.Button;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.tooltip.Tooltip;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.CyclingButtonWidget;
-import net.minecraft.client.gui.widget.TextWidget;
-import net.minecraft.client.option.SimpleOption;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 import static com.gertoxq.wynnbuild.WynnBuild.getConfigManager;
 
 public class ConfigScreen extends Screen {
-    private static final SimpleOption.TooltipFactory<Integer> helpFactory = value -> Tooltip.of(Text.literal(Build.PRECISION_OPTIONS.get(value)).styled(style -> style.withColor(Formatting.DARK_AQUA).withBold(true))
-            .append(Text.literal(" - ").styled(style -> style.withColor(Formatting.DARK_GRAY)).append(Build.PRECISION_TOOLTIPS.get(value)).styled(style -> style.withColor(Formatting.GOLD))));
+    private static final OptionInstance.TooltipSupplier<Integer> helpFactory = value -> Tooltip.create(
+            Component.literal(Build.PRECISION_OPTIONS.get(value)).withStyle(ChatFormatting.DARK_AQUA).withStyle(style -> style.withBold(true))
+                    .append(Component.literal(" - ").withStyle(ChatFormatting.DARK_GRAY))
+                    .append(Build.PRECISION_TOOLTIPS.get(value).copy().withStyle(ChatFormatting.GOLD)));
     private final Screen parent;
 
     public ConfigScreen(Screen parent) {
-        super(Text.literal("Wynnbuild Config"));
+        super(Component.literal("Wynnbuild Config"));
         this.parent = parent;
         getConfigManager().loadConfig();
     }
@@ -29,65 +30,67 @@ public class ConfigScreen extends Screen {
     public void init() {
         super.init();
 
-        addDrawableChild(new TextWidget(this.width / 2 - 100, this.height / 4 + 48, 100, 20, Text.literal("Powder level: "), textRenderer));
+        addRenderableWidget(new StringWidget(this.width / 2 - 100, this.height / 4 + 48, 100, 20, Component.literal("Powder level: "), font));
 
-        addDrawableChild(CyclingButtonWidget.builder(val -> Text.literal(String.valueOf(val)),
+        addRenderableWidget(CycleButton.<Integer>builder(val -> Component.literal(String.valueOf(val)),
                         getConfigManager().getConfig().getDefaultPowderLevel())
-                .values(1, 2, 3, 4, 5, 6)
-                .omitKeyText()
-                .build(this.width / 2, this.height / 4 + 48, 30, 20, Text.empty(),
+                .withValues(1, 2, 3, 4, 5, 6)
+                .displayOnlyValue()
+                .create(this.width / 2, this.height / 4 + 48, 30, 20, Component.empty(),
                         (button, value) -> {
                             getConfigManager().getConfig().setDefaultPowderLevel(value);
                             getConfigManager().saveConfig();
                         }));
 
-        var help = ButtonWidget.builder(
-                        Text.literal("?"),
+        var help = Button.builder(
+                        Component.literal("?"),
                         button -> {
                         })
-                .position(this.width / 2 + 80, this.height / 4 + 72)
+                .pos(this.width / 2 + 80, this.height / 4 + 72)
                 .tooltip(helpFactory.apply(getConfigManager().getConfig().getPrecision()))
                 .size(20, 20).build();
 
-        addDrawableChild(CyclingButtonWidget.onOffBuilder(getConfigManager().getConfig().getPrecision() == 1)
-                .values(false, true)
-                .build(this.width / 2 - 100, this.height / 4 + 72, 179, 20, Text.literal("Build Precision"),
+        addRenderableWidget(CycleButton.onOffBuilder(getConfigManager().getConfig().getPrecision() == 1)
+                .withValues(false, true)
+                .create(this.width / 2 - 100, this.height / 4 + 72, 179, 20, Component.literal("Build Precision"),
                         (button, value) -> {
                             help.setTooltip(helpFactory.apply(value ? 1 : 0));
                             getConfigManager().getConfig().setPrecision(value ? 1 : 0);
                             getConfigManager().saveConfig();
                         }));
 
-        addDrawableChild(help);
+        addRenderableWidget(help);
 
-        addDrawableChild(CyclingButtonWidget.onOffBuilder(
-                        Text.literal("ON").styled(style -> style.withColor(Formatting.GREEN)),
-                        Text.literal("OFF").styled(style -> style.withColor(Formatting.RED)),
+        addRenderableWidget(CycleButton.booleanBuilder(
+                        Component.literal("ON").withStyle(ChatFormatting.GREEN),
+                        Component.literal("OFF").withStyle(ChatFormatting.RED),
                         getConfigManager().getConfig().isIncludeTomes())
-                .build(this.width / 2 - 100, this.height / 4 + 96, 200, 20, Text.literal("Include Tomes"),
+                .create(this.width / 2 - 100, this.height / 4 + 96, 200, 20, Component.literal("Include Tomes"),
                         (button, value) -> {
                             getConfigManager().getConfig().setIncludeTomes(value);
                             getConfigManager().saveConfig();
                         }));
 
-        addDrawableChild(CyclingButtonWidget.onOffBuilder(
-                        Text.literal("ON").styled(style -> style.withColor(Formatting.GREEN)),
-                        Text.literal("OFF").styled(style -> style.withColor(Formatting.RED)),
+        addRenderableWidget(CycleButton.booleanBuilder(
+                        Component.literal("ON").withStyle(ChatFormatting.GREEN),
+                        Component.literal("OFF").withStyle(ChatFormatting.RED),
                         getConfigManager().getConfig().isIncludeAspects())
-                .build(this.width / 2 - 100, this.height / 4 + 120, 200, 20, Text.literal("Include Aspects"),
+                .create(this.width / 2 - 100, this.height / 4 + 120, 200, 20, Component.literal("Include Aspects"),
                         (button, value) -> {
                             getConfigManager().getConfig().setIncludeAspects(value);
                             getConfigManager().saveConfig();
                         }));
 
-        addDrawableChild(new Button(this.width / 2 - 50, this.height / 4 + 144, 100, 20,
-                Text.literal("Close"),
-                button -> client.setScreen(parent)));
+        addRenderableWidget(Button.builder(
+                        Component.literal("Close"),
+                        button -> minecraft.gui.setScreen(parent))
+                .bounds(this.width / 2 - 50, this.height / 4 + 144, 100, 20)
+                .build());
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 4 - 30, 0xffffff);
+    public void extractRenderState(GuiGraphicsExtractor extractor) {
+        super.extractRenderState(extractor);
+        extractor.centeredText(font, title, width / 2, height / 4 - 30, 0xFFFFFF);
     }
 }

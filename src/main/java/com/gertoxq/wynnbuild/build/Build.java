@@ -33,9 +33,9 @@ import com.wynntils.utils.EncodedByteBuffer;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.ErrorOr;
 import com.wynntils.utils.type.Pair;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Hand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -50,9 +50,9 @@ import static com.gertoxq.wynnbuild.webquery.BuilderDataManager.WYNN_VERSION_ID;
 public class Build {
 
     public static final List<String> PRECISION_OPTIONS = List.of("OFF", "ON");
-    public static final List<Text> PRECISION_TOOLTIPS = List.of(
-            Text.literal("The item is passed as a default item unless it's a crafted or custom (average rolls always)"),
-            Text.literal("The item is passed as a custom item (uses your exact rolls, most precision)"));
+    public static final List<Component> PRECISION_TOOLTIPS = List.of(
+            Component.literal("The item is passed as a default item unless it's a crafted or custom (average rolls always)"),
+            Component.literal("The item is passed as a custom item (uses your exact rolls, most precision)"));
     public static final Map<Integer, Integer> POWDERABLES = Map.of(0, 0, 1, 1, 2, 2, 3, 3, 8, 4);
     public static final List<GearType> EQUIPMENT_ORDER = List.of(GearType.HELMET, GearType.CHESTPLATE, GearType.LEGGINGS, GearType.BOOTS, GearType.RING, GearType.RING, GearType.BRACELET, GearType.NECKLACE);
     public static final BaseEncoding ENC = new BaseEncoding();
@@ -103,7 +103,7 @@ public class Build {
         Optional<WynnItem> weaponItem = Models.Item.getWynnItem(equipped.getLast());
         if (weaponItem.isEmpty() || !(weaponItem.get() instanceof GearTypeItemProperty gearTypedItem) || !gearTypedItem.getGearType().isWeapon()) {
 
-            ItemStack handStack = McUtils.player().getStackInHand(Hand.MAIN_HAND);
+            ItemStack handStack = McUtils.player().getItemInHand(InteractionHand.MAIN_HAND);
             weaponItem = Models.Item.getWynnItem(handStack);
 
             if (weaponItem.isEmpty() || !(weaponItem.get() instanceof GearTypeItemProperty handTyped) || !handTyped.getGearType().isValidWeapon(Models.Character.getClassType())) {
@@ -494,11 +494,14 @@ public class Build {
         public List<List<Powder>> getPowders(List<WynnItem> items) {
             return POWDERABLES.keySet().stream().sorted().map(integer -> {
                 WynnItem item = items.get(integer);
+                // Wynntils 5 reports the powder tier alongside each powder; the builder
+                // encoding still uses the configured default powder level, so keep only
+                // the powder elements here.
                 if (item instanceof GearItem gearItem) {
-                    return gearItem.getPowders();
+                    return gearItem.getPowders().stream().map(com.wynntils.utils.type.Pair::key).toList();
                 }
                 if (item instanceof CraftedGearItem craftedGearItem) {
-                    return craftedGearItem.getPowders();
+                    return craftedGearItem.getPowders().stream().map(com.wynntils.utils.type.Pair::key).toList();
                 }
                 return List.<Powder>of();
             }).toList();

@@ -7,21 +7,23 @@
   "authors": [
     "Gertoxq"
   ],
+  "contributors": [
+    "Delesk1JX"
+  ],
   "contact": {
-    "homepage": "https://github.com/pozgerab/WynnBuild",
-    "sources": "https://github.com/pozgerab/WynnBuild",
-    "issues": "https://github.com/pozgerab/WynnBuild/issues"
+    "homepage": "https://modrinth.com/mod/wynnbuild-unofficial-port",
+    "sources": "https://github.com/Delesk1JX/WynnBuild-26.4",
+    "issues": "https://github.com/Delesk1JX/WynnBuild-26.4/issues"
   },
-  "accessWidener": "wynnbuild.accesswidener",
   "custom": {
     "modmenu": {
       "links": {
-        "modmenu.modrinth": "https://modrinth.com/mod/wynnbuild",
+        "modmenu.modrinth": "https://modrinth.com/mod/wynnbuild-unofficial-port",
         "modmenu.discord": "https://discord.gg/5aPfDYGMKm"
       }
     }
   },
-  "license": "All-Rights-Reserved",
+  "license": "MIT",
   "icon": "assets/wynnbuild/icon.png",
   "environment": "client",
   "entrypoints": {
@@ -41,8 +43,9 @@
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
-    "minecraft": "${minecraft_version}",
-    "wynntils": ">=${wynntils_version}"
+    "minecraft": ">=26.4 <26.5",
+    "java": ">=25",
+    "wynntils": ">=5.0.0-beta.5"
   },
   "suggests": {
     "modmenu": ">=${modmenu_version}"

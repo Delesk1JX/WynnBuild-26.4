@@ -1,10 +1,10 @@
 package com.gertoxq.wynnbuild.util;
 
 import com.wynntils.models.gear.type.GearTier;
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.HoverEvent;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 
 import java.net.URI;
 import java.util.*;
@@ -68,24 +68,24 @@ public class Utils {
         return sb.toString();
     }
 
-    public static Text getItemPrintTemplate(String name, GearTier tier, String fullHash, String url) {
-        return Text.literal("\nItem is generated   ").styled(style -> style.withColor(Formatting.DARK_AQUA))
-                .append(Text.literal(name).styled(style -> style.withColor(tier.getChatFormatting())))
-                .append(Text.literal("\n\n - ").styled(style -> style.withColor(Formatting.GRAY)))
-                .append(Text.literal("COPY").styled(style -> style.withColor(Formatting.GREEN)
-                        .withHoverEvent(new HoverEvent.ShowText(Text.literal(url)))
+    public static Component getItemPrintTemplate(String name, GearTier tier, String fullHash, String url) {
+        return Component.literal("\nItem is generated   ").withStyle(style -> style.withColor(ChatFormatting.DARK_AQUA))
+                .append(Component.literal(name).withStyle(style -> style.withColor(tier.getTextColor())))
+                .append(Component.literal("\n\n - ").withStyle(style -> style.withColor(ChatFormatting.GRAY)))
+                .append(Component.literal("COPY").withStyle(style -> style.withColor(ChatFormatting.GREEN)
+                        .withHoverEvent(new HoverEvent.ShowText(Component.literal(url)))
                         .withClickEvent(new ClickEvent.CopyToClipboard(url))
-                        .withUnderline(true)))
-                .append(Text.literal("\n\n - ").styled(style -> style.withColor(Formatting.GRAY)))
-                .append(Text.literal("OPEN").styled(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create(url)))
-                        .withUnderline(true)
-                        .withColor(Formatting.RED)))
-                .append(Text.literal("\n\n - ").styled(style -> style.withColor(Formatting.GRAY)))
-                .append(Text.literal("COPY HASH").styled(style -> style.withColor(Formatting.YELLOW)
-                        .withHoverEvent(new HoverEvent.ShowText(Text.literal(fullHash)))
+                        .withUnderlined(true)))
+                .append(Component.literal("\n\n - ").withStyle(style -> style.withColor(ChatFormatting.GRAY)))
+                .append(Component.literal("OPEN").withStyle(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create(url)))
+                        .withUnderlined(true)
+                        .withColor(ChatFormatting.RED)))
+                .append(Component.literal("\n\n - ").withStyle(style -> style.withColor(ChatFormatting.GRAY)))
+                .append(Component.literal("COPY HASH").withStyle(style -> style.withColor(ChatFormatting.YELLOW)
+                        .withHoverEvent(new HoverEvent.ShowText(Component.literal(fullHash)))
                         .withClickEvent(new ClickEvent.CopyToClipboard(fullHash))
-                        .withUnderline(true)))
-                .append("\n").styled(style -> style.withBold(true));
+                        .withUnderlined(true)))
+                .append("\n").withStyle(style -> style.withBold(true));
     }
 
 }

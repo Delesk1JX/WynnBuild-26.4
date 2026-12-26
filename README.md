@@ -35,3 +35,19 @@ Open the config with /build config. From here, you can:
 
 #### _All item, tome, and aspect encoding logic comes from the [wynnbuilder](https://github.com/wynnbuilder/wynnbuilder.github.io) repo_
 #### _In-game info gathering is done by [Wynntils](https://github.com/Wynntils/Wynntils)_
+
+## Minecraft 26.4 / 26.4.1 Port
+This is the unofficial Fabric port of WynnBuild **3.1.5** to **Minecraft 26.4 and 26.4.1** (one jar for both versions).
+
+Requirements:
+- Minecraft 26.4 or 26.4.1
+- Fabric Loader 0.20.1+ and Java 25
+- [Fabric API](https://modrinth.com/mod/fabric-api)
+- [Wynntils](https://modrinth.com/mod/wynntils) 5.0.0-beta.5+
+- Optional: [Mod Menu](https://modrinth.com/mod/modmenu) for opening the config from the mod list
+
+### Building
+```bash
+./gradlew build
+```
+The mod jar is written to `build/libs/WynnBuild-3.1.5+26.4.jar`.

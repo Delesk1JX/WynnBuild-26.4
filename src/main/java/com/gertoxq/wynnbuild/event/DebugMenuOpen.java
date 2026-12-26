@@ -6,7 +6,7 @@ import com.wynntils.mc.event.ContainerSetContentEvent;
 import com.wynntils.mc.event.ContainerSetSlotEvent;
 import com.wynntils.mc.event.MenuEvent;
 import com.wynntils.models.abilitytree.AbilityTreeModel;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -29,7 +29,7 @@ public class DebugMenuOpen {
         for (int i = 0; i < event.getItems().size(); i++) {
             ItemStack itemStack = event.getItems().get(i);
             if (!AbilityTreeModel.ABILITY_TREE_PARSER.isNodeItem(itemStack, i)) continue;
-            names.add(i + ": " + itemStack.getName().getString());
+            names.add(i + ": " + itemStack.getHoverName().getString());
         }
 
         WynnBuild.debugClient(Arrays.toString(names.toArray()));
@@ -38,7 +38,7 @@ public class DebugMenuOpen {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onContainerSetSlot(ContainerSetSlotEvent.Pre e) {
         if (!e.getItemStack().isEmpty()) {
-            WynnBuild.debugClient("SLOT SET " + e.getSlot() + " " + e.getItemStack().getName().getString());
+            WynnBuild.debugClient("SLOT SET " + e.getSlot() + " " + e.getItemStack().getHoverName().getString());
         }
     }
 }

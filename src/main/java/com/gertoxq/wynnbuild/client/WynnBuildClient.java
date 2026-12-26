@@ -12,19 +12,19 @@ import com.wynntils.core.WynntilsMod;
 import com.wynntils.utils.mc.McUtils;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 public class WynnBuildClient implements ClientModInitializer {
     public static Clickable BUTTON;
-    public static KeyBinding SAVE_ITEM_JSON_KEYBIND;
-    private static final KeyBinding.Category DEBUG = new KeyBinding.Category(Identifier.of("wynnbuild", "debug"));
+    public static KeyMapping SAVE_ITEM_JSON_KEYBIND;
+    private static final KeyMapping.Category DEBUG = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(WynnBuild.MOD_ID, "debug"));
 
     @Override
     public void onInitializeClient() {
@@ -37,16 +37,16 @@ public class WynnBuildClient implements ClientModInitializer {
 
         BUTTON = new Clickable(() -> true);
 
-        SAVE_ITEM_JSON_KEYBIND = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        SAVE_ITEM_JSON_KEYBIND = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.wynnbuild.save_item_json",
-                InputUtil.Type.KEYSYM,
-                InputUtil.UNKNOWN_KEY.getCode(),
+                InputConstants.Type.KEYBOARD,
+                InputConstants.UNKNOWN.getValue(),
                 DEBUG
         ));
 
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (screen instanceof GenericContainerScreen screen1)
-                BUTTON.addTo(screen1, Clickable.AXISPOS.START, Clickable.AXISPOS.END, 100, 20, Text.literal("read"), button -> {
+            if (screen instanceof ContainerScreen screen1)
+                BUTTON.addTo(screen1, Clickable.AXISPOS.START, Clickable.AXISPOS.END, 100, 20, Component.literal("read"), button -> {
                     DebugContainer.snapshotContainer(screen1);
                 });
         });

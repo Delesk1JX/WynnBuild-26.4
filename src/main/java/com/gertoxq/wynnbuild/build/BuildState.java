@@ -1,9 +1,9 @@
 package com.gertoxq.wynnbuild.build;
 
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.HoverEvent;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 
 import java.net.URI;
 import java.util.List;
@@ -22,8 +22,8 @@ public record BuildState(
         return hasAbilityTree && hasItems();
     }
 
-    public Text finalText() {
-        return Text.empty()
+    public Component finalText() {
+        return Component.empty()
                 .append(StatusLine.build(this))
                 .append("\n")
                 .append(ActionBar.build(url, this))
@@ -43,10 +43,10 @@ public record BuildState(
                 "Necklace"
         };
 
-        public static Text build(BuildState state) {
+        public static Component build(BuildState state) {
             if (state.isComplete()) {
-                return Text.literal("[✔ Build Ready]")
-                        .formatted(Formatting.GREEN, Formatting.BOLD);
+                return Component.literal("[✔ Build Ready]")
+                        .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD);
             }
 
             StringBuilder missing = new StringBuilder();
@@ -61,85 +61,85 @@ public record BuildState(
 
             String msg = missing.substring(0, missing.length() - 2);
 
-            return Text.literal("[⚠ Incomplete: " + msg + "]")
-                    .styled(style -> style
-                            .withColor(Formatting.YELLOW)
+            return Component.literal("[⚠ Incomplete: " + msg + "]")
+                    .withStyle(style -> style
+                            .withColor(ChatFormatting.YELLOW)
                             .withBold(true)
                             .withHoverEvent(new HoverEvent.ShowText(
-                                    Text.literal("Missing: " + msg)
-                                            .formatted(Formatting.GRAY)
+                                    Component.literal("Missing: " + msg)
+                                            .withStyle(ChatFormatting.GRAY)
                             )));
         }
     }
 
     public static class ActionBar {
-        public static Text build(String url, BuildState state) {
-            return Text.empty()
-                    .append(button("Options", Formatting.DARK_AQUA,
+        public static Component build(String url, BuildState state) {
+            return Component.empty()
+                    .append(button("Options", ChatFormatting.DARK_AQUA,
                             "/build config", "Open config"))
                     .append(space())
-                    .append(button("Help", Formatting.RED,
+                    .append(button("Help", ChatFormatting.RED,
                             "/build issue", "Click for help"))
-                    .append(Text.literal("     "))
+                    .append(Component.literal("     "))
                     .append(copy(url))
                     .append(space())
                     .append(open(url));
         }
 
-        private static Text button(String text, Formatting color, String cmd, String hover) {
-            return Text.literal("[" + text + "]")
-                    .styled(style -> style
+        private static Component button(String text, ChatFormatting color, String cmd, String hover) {
+            return Component.literal("[" + text + "]")
+                    .withStyle(style -> style
                             .withColor(color)
                             .withBold(true)
                             .withClickEvent(new ClickEvent.RunCommand(cmd))
                             .withHoverEvent(new HoverEvent.ShowText(
-                                    Text.literal(hover).formatted(Formatting.GRAY)
+                                    Component.literal(hover).withStyle(ChatFormatting.GRAY)
                             )));
         }
 
-        private static Text copy(String url) {
-            return Text.literal("COPY")
-                    .styled(style -> style
-                            .withColor(Formatting.GREEN)
-                            .withUnderline(true)
+        private static Component copy(String url) {
+            return Component.literal("COPY")
+                    .withStyle(style -> style
+                            .withColor(ChatFormatting.GREEN)
+                            .withUnderlined(true)
                             .withClickEvent(new ClickEvent.CopyToClipboard(url))
                             .withHoverEvent(new HoverEvent.ShowText(
-                                    Text.literal(url).formatted(Formatting.GRAY)
+                                    Component.literal(url).withStyle(ChatFormatting.GRAY)
                             )));
         }
 
-        private static Text open(String url) {
-            return Text.literal("OPEN")
-                    .styled(style -> style
-                            .withColor(Formatting.RED)
-                            .withUnderline(true)
+        private static Component open(String url) {
+            return Component.literal("OPEN")
+                    .withStyle(style -> style
+                            .withColor(ChatFormatting.RED)
+                            .withUnderlined(true)
                             .withClickEvent(new ClickEvent.OpenUrl(URI.create(url))));
         }
 
-        private static Text space() {
-            return Text.literal(" ");
+        private static Component space() {
+            return Component.literal(" ");
         }
     }
 
     public static class SummaryLine {
-        public static Text build(BuildState state) {
-            return Text.empty()
+        public static Component build(BuildState state) {
+            return Component.empty()
                     .append(indicator("Abilities Active",
                             String.valueOf(state.activeAbilities()),
                             state.hasAbilityTree()))
-                    .append(Text.literal("   "))
+                    .append(Component.literal("   "))
                     .append(indicator("Items", null, state.hasItems()));
         }
 
-        private static Text indicator(String label, String value, boolean ok) {
-            Formatting color = ok ? Formatting.GREEN : Formatting.RED;
+        private static Component indicator(String label, String value, boolean ok) {
+            ChatFormatting color = ok ? ChatFormatting.GREEN : ChatFormatting.RED;
             String symbol = ok ? "✔" : "✖";
 
-            return Text.literal(label + ": ")
-                    .formatted(Formatting.GRAY)
-                    .append(Text.literal(
+            return Component.literal(label + ": ")
+                    .withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal(
                             (value != null ? value + " " : "") + symbol
-                    ).formatted(color, Formatting.BOLD));
+                    ).withStyle(color, ChatFormatting.BOLD));
         }
     }
 }
