@@ -1,6 +1,6 @@
 {
   "key.wynnbuild.save_item_json": "Сохранить JSON предмета под курсором",
-  "key.category.wynnbuild.debug": "Wynnbuild: отладка",
+  "key.category.wynnbuild.debug": "Wynnbuild: Отладка",
 
   "wynnbuild.message.querying_ability_tree": "Запрашиваю дерево способностей...",
   "wynnbuild.message.help": "\tДобро пожаловать в WynnBuild! Инструкция: %s",
@@ -9,13 +9,13 @@
   "wynnbuild.message.debug_enabled": "Режим отладки включён",
   "wynnbuild.message.debug_disabled": "Режим отладки выключен",
   "wynnbuild.message.issue": "Если сборка сгенерировалась неправильно, попробуйте %s или %s и повторите попытку. Если ничего не помогло или возникли другие проблемы, %s.",
-  "wynnbuild.message.issue.reload_cache": "перезагрузить кеш",
+  "wynnbuild.message.issue.reload_cache": "перезагрузить кэш",
   "wynnbuild.message.issue.fetch_tree": "запросить дерево способностей",
   "wynnbuild.message.issue.discord": "зайдите в Discord",
   "wynnbuild.message.imported_tree": "\nДерево %s импортировано под именем %s. Посмотрите его в разделе Wynntils %s.\n",
   "wynnbuild.message.imported_tree.link": "Ability Tree Loadouts",
-  "wynnbuild.message.exported_tree": "\nЛоудаут %s экспортирован\nЗакодированный хеш: %s\n%s\nВставьте этот хеш в раздел %s на сайте %s.\n",
-  "wynnbuild.message.copy_hash": "[ Копировать хеш ]",
+  "wynnbuild.message.exported_tree": "\nЛоудаут %s экспортирован\nЗакодированный хэш: %s\n%s\nВставьте этот хэш в раздел %s на сайте %s.\n",
+  "wynnbuild.message.copy_hash": "[ Копировать хэш ]",
   "wynnbuild.message.copy_hash.hover": "Нажмите, чтобы скопировать в буфер обмена",
   "wynnbuild.message.paste_hash.link": "Ability Tree",
 
@@ -46,14 +46,14 @@
   "wynnbuild.button.help.hover": "Нажмите, чтобы получить помощь",
   "wynnbuild.button.copy": "КОПИРОВАТЬ",
   "wynnbuild.button.open": "ОТКРЫТЬ",
-  "wynnbuild.button.copy_hash": "КОПИРОВАТЬ ХЕШ",
+  "wynnbuild.button.copy_hash": "КОПИРОВАТЬ ХЭШ",
   "wynnbuild.button.read": "Прочитать",
 
   "wynnbuild.summary.abilities_active": "Активные способности",
   "wynnbuild.summary.items": "Предметы",
   "wynnbuild.item.generated": "\nПредмет сгенерирован   ",
 
-  "wynnbuild.config.title": "Настройки WynnBuild",
+  "wynnbuild.config.title": "WynnBuild — Настройки",
   "wynnbuild.config.powder_level": "Уровень порошка: ",
   "wynnbuild.config.precision": "Точность сборки",
   "wynnbuild.config.precision.off": "ВЫКЛ",
