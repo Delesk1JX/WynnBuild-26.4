@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 
 public record BuildState(
@@ -32,41 +33,43 @@ public record BuildState(
     }
 
     public static class StatusLine {
-        private static final String[] GEAR_NAMES = {
-                "Helmet",
-                "Chestplate",
-                "Leggings",
-                "Boots",
-                "Ring 1",
-                "Ring 2",
-                "Bracelet",
-                "Necklace"
+        private static final String[] GEAR_KEYS = {
+                "wynnbuild.gear.helmet",
+                "wynnbuild.gear.chestplate",
+                "wynnbuild.gear.leggings",
+                "wynnbuild.gear.boots",
+                "wynnbuild.gear.ring_1",
+                "wynnbuild.gear.ring_2",
+                "wynnbuild.gear.bracelet",
+                "wynnbuild.gear.necklace"
         };
 
         public static Component build(BuildState state) {
             if (state.isComplete()) {
-                return Component.literal("[✔ Build Ready]")
+                return Component.translatable("wynnbuild.build.ready")
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD);
             }
 
-            StringBuilder missing = new StringBuilder();
+            List<String> missing = new ArrayList<>();
 
-            if (!state.hasAbilityTree()) missing.append("Ability Tree, ");
+            if (!state.hasAbilityTree()) {
+                missing.add(Component.translatable("wynnbuild.build.ability_tree").getString());
+            }
 
-            for (int i = 0; i < GEAR_NAMES.length; i++) {
+            for (int i = 0; i < GEAR_KEYS.length; i++) {
                 if (!state.items.get(i)) {
-                    missing.append(GEAR_NAMES[i]).append(", ");
+                    missing.add(Component.translatable(GEAR_KEYS[i]).getString());
                 }
             }
 
-            String msg = missing.substring(0, missing.length() - 2);
+            String msg = String.join(", ", missing);
 
-            return Component.literal("[⚠ Incomplete: " + msg + "]")
+            return Component.translatable("wynnbuild.build.incomplete", msg)
                     .withStyle(style -> style
                             .withColor(ChatFormatting.YELLOW)
                             .withBold(true)
                             .withHoverEvent(new HoverEvent.ShowText(
-                                    Component.literal("Missing: " + msg)
+                                    Component.translatable("wynnbuild.build.missing", msg)
                                             .withStyle(ChatFormatting.GRAY)
                             )));
         }
@@ -75,30 +78,30 @@ public record BuildState(
     public static class ActionBar {
         public static Component build(String url, BuildState state) {
             return Component.empty()
-                    .append(button("Options", ChatFormatting.DARK_AQUA,
-                            "/build config", "Open config"))
+                    .append(button("wynnbuild.button.options", ChatFormatting.DARK_AQUA,
+                            "/build config", "wynnbuild.button.options.hover"))
                     .append(space())
-                    .append(button("Help", ChatFormatting.RED,
-                            "/build issue", "Click for help"))
+                    .append(button("wynnbuild.button.help", ChatFormatting.RED,
+                            "/build issue", "wynnbuild.button.help.hover"))
                     .append(Component.literal("     "))
                     .append(copy(url))
                     .append(space())
                     .append(open(url));
         }
 
-        private static Component button(String text, ChatFormatting color, String cmd, String hover) {
-            return Component.literal("[" + text + "]")
+        private static Component button(String labelKey, ChatFormatting color, String cmd, String hoverKey) {
+            return Component.translatable("wynnbuild.button.bracketed", Component.translatable(labelKey))
                     .withStyle(style -> style
                             .withColor(color)
                             .withBold(true)
                             .withClickEvent(new ClickEvent.RunCommand(cmd))
                             .withHoverEvent(new HoverEvent.ShowText(
-                                    Component.literal(hover).withStyle(ChatFormatting.GRAY)
+                                    Component.translatable(hoverKey).withStyle(ChatFormatting.GRAY)
                             )));
         }
 
         private static Component copy(String url) {
-            return Component.literal("COPY")
+            return Component.translatable("wynnbuild.button.copy")
                     .withStyle(style -> style
                             .withColor(ChatFormatting.GREEN)
                             .withUnderlined(true)
@@ -109,7 +112,7 @@ public record BuildState(
         }
 
         private static Component open(String url) {
-            return Component.literal("OPEN")
+            return Component.translatable("wynnbuild.button.open")
                     .withStyle(style -> style
                             .withColor(ChatFormatting.RED)
                             .withUnderlined(true)
@@ -124,19 +127,19 @@ public record BuildState(
     public static class SummaryLine {
         public static Component build(BuildState state) {
             return Component.empty()
-                    .append(indicator("Abilities Active",
+                    .append(indicator("wynnbuild.summary.abilities_active",
                             String.valueOf(state.activeAbilities()),
                             state.hasAbilityTree()))
                     .append(Component.literal("   "))
-                    .append(indicator("Items", null, state.hasItems()));
+                    .append(indicator("wynnbuild.summary.items", null, state.hasItems()));
         }
 
-        private static Component indicator(String label, String value, boolean ok) {
+        private static Component indicator(String labelKey, String value, boolean ok) {
             ChatFormatting color = ok ? ChatFormatting.GREEN : ChatFormatting.RED;
             String symbol = ok ? "✔" : "✖";
 
-            return Component.literal(label + ": ")
-                    .withStyle(ChatFormatting.GRAY)
+            return Component.translatable(labelKey).withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
                     .append(Component.literal(
                             (value != null ? value + " " : "") + symbol
                     ).withStyle(color, ChatFormatting.BOLD));

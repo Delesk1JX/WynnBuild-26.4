@@ -15,13 +15,13 @@ import static com.gertoxq.wynnbuild.WynnBuild.getConfigManager;
 
 public class ConfigScreen extends Screen {
     private static final OptionInstance.TooltipSupplier<Integer> helpFactory = value -> Tooltip.create(
-            Component.literal(Build.PRECISION_OPTIONS.get(value)).withStyle(ChatFormatting.DARK_AQUA).withStyle(style -> style.withBold(true))
+            Component.translatable(Build.PRECISION_OPTION_KEYS.get(value)).withStyle(ChatFormatting.DARK_AQUA).withStyle(style -> style.withBold(true))
                     .append(Component.literal(" - ").withStyle(ChatFormatting.DARK_GRAY))
-                    .append(Build.PRECISION_TOOLTIPS.get(value).copy().withStyle(ChatFormatting.GOLD)));
+                    .append(Component.translatable(Build.PRECISION_TOOLTIP_KEYS.get(value)).withStyle(ChatFormatting.GOLD)));
     private final Screen parent;
 
     public ConfigScreen(Screen parent) {
-        super(Component.literal("Wynnbuild Config"));
+        super(Component.translatable("wynnbuild.config.title"));
         this.parent = parent;
         getConfigManager().loadConfig();
     }
@@ -30,7 +30,7 @@ public class ConfigScreen extends Screen {
     public void init() {
         super.init();
 
-        addRenderableWidget(new StringWidget(this.width / 2 - 100, this.height / 4 + 48, 100, 20, Component.literal("Powder level: "), font));
+        addRenderableWidget(new StringWidget(this.width / 2 - 140, this.height / 4 + 48, 140, 20, Component.translatable("wynnbuild.config.powder_level"), font));
 
         addRenderableWidget(CycleButton.<Integer>builder(val -> Component.literal(String.valueOf(val)),
                         getConfigManager().getConfig().getDefaultPowderLevel())
@@ -43,7 +43,7 @@ public class ConfigScreen extends Screen {
                         }));
 
         var help = Button.builder(
-                        Component.literal("?"),
+                        Component.translatable("wynnbuild.config.help"),
                         button -> {
                         })
                 .pos(this.width / 2 + 80, this.height / 4 + 72)
@@ -52,7 +52,7 @@ public class ConfigScreen extends Screen {
 
         addRenderableWidget(CycleButton.onOffBuilder(getConfigManager().getConfig().getPrecision() == 1)
                 .withValues(false, true)
-                .create(this.width / 2 - 100, this.height / 4 + 72, 179, 20, Component.literal("Build Precision"),
+                .create(this.width / 2 - 100, this.height / 4 + 72, 179, 20, Component.translatable("wynnbuild.config.precision"),
                         (button, value) -> {
                             help.setTooltip(helpFactory.apply(value ? 1 : 0));
                             getConfigManager().getConfig().setPrecision(value ? 1 : 0);
@@ -61,28 +61,31 @@ public class ConfigScreen extends Screen {
 
         addRenderableWidget(help);
 
+        Component on = Component.translatable("wynnbuild.config.on").withStyle(ChatFormatting.GREEN);
+        Component off = Component.translatable("wynnbuild.config.off").withStyle(ChatFormatting.RED);
+
         addRenderableWidget(CycleButton.booleanBuilder(
-                        Component.literal("ON").withStyle(ChatFormatting.GREEN),
-                        Component.literal("OFF").withStyle(ChatFormatting.RED),
+                        on,
+                        off,
                         getConfigManager().getConfig().isIncludeTomes())
-                .create(this.width / 2 - 100, this.height / 4 + 96, 200, 20, Component.literal("Include Tomes"),
+                .create(this.width / 2 - 100, this.height / 4 + 96, 200, 20, Component.translatable("wynnbuild.config.include_tomes"),
                         (button, value) -> {
                             getConfigManager().getConfig().setIncludeTomes(value);
                             getConfigManager().saveConfig();
                         }));
 
         addRenderableWidget(CycleButton.booleanBuilder(
-                        Component.literal("ON").withStyle(ChatFormatting.GREEN),
-                        Component.literal("OFF").withStyle(ChatFormatting.RED),
+                        on,
+                        off,
                         getConfigManager().getConfig().isIncludeAspects())
-                .create(this.width / 2 - 100, this.height / 4 + 120, 200, 20, Component.literal("Include Aspects"),
+                .create(this.width / 2 - 100, this.height / 4 + 120, 200, 20, Component.translatable("wynnbuild.config.include_aspects"),
                         (button, value) -> {
                             getConfigManager().getConfig().setIncludeAspects(value);
                             getConfigManager().saveConfig();
                         }));
 
         addRenderableWidget(Button.builder(
-                        Component.literal("Close"),
+                        Component.translatable("wynnbuild.config.close"),
                         button -> minecraft.gui.setScreen(parent))
                 .bounds(this.width / 2 - 50, this.height / 4 + 144, 100, 20)
                 .build());

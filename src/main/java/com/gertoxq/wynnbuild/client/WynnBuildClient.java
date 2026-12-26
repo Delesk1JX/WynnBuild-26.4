@@ -46,7 +46,7 @@ public class WynnBuildClient implements ClientModInitializer {
 
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof ContainerScreen screen1)
-                BUTTON.addTo(screen1, Clickable.AXISPOS.START, Clickable.AXISPOS.END, 100, 20, Component.literal("read"), button -> {
+                BUTTON.addTo(screen1, Clickable.AXISPOS.START, Clickable.AXISPOS.END, 100, 20, Component.translatable("wynnbuild.button.read"), button -> {
                     DebugContainer.snapshotContainer(screen1);
                 });
         });

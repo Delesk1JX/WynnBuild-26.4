@@ -49,10 +49,12 @@ import static com.gertoxq.wynnbuild.webquery.BuilderDataManager.WYNN_VERSION_ID;
 
 public class Build {
 
-    public static final List<String> PRECISION_OPTIONS = List.of("OFF", "ON");
-    public static final List<Component> PRECISION_TOOLTIPS = List.of(
-            Component.literal("The item is passed as a default item unless it's a crafted or custom (average rolls always)"),
-            Component.literal("The item is passed as a custom item (uses your exact rolls, most precision)"));
+    public static final List<String> PRECISION_OPTION_KEYS = List.of(
+            "wynnbuild.config.precision.off",
+            "wynnbuild.config.precision.on");
+    public static final List<String> PRECISION_TOOLTIP_KEYS = List.of(
+            "wynnbuild.config.precision.off.tooltip",
+            "wynnbuild.config.precision.on.tooltip");
     public static final Map<Integer, Integer> POWDERABLES = Map.of(0, 0, 1, 1, 2, 2, 3, 3, 8, 4);
     public static final List<GearType> EQUIPMENT_ORDER = List.of(GearType.HELMET, GearType.CHESTPLATE, GearType.LEGGINGS, GearType.BOOTS, GearType.RING, GearType.RING, GearType.BRACELET, GearType.NECKLACE);
     public static final BaseEncoding ENC = new BaseEncoding();
@@ -107,7 +109,7 @@ public class Build {
             weaponItem = Models.Item.getWynnItem(handStack);
 
             if (weaponItem.isEmpty() || !(weaponItem.get() instanceof GearTypeItemProperty handTyped) || !handTyped.getGearType().isValidWeapon(Models.Character.getClassType())) {
-                WynnBuild.displayErr("Hold a weapon");
+                WynnBuild.displayErr(Component.translatable("wynnbuild.error.hold_weapon"));
                 return Optional.empty();
             }
             equipped.add(handStack);
@@ -584,7 +586,7 @@ public class Build {
             Set<Integer> nodeIds = classCoder.decode_atree(tree);
             Set<Integer> validIds = classCoder.validate(nodeIds);
             if (validIds.size() != nodeIds.size()) {
-                WynnBuild.displayErr("The ability code was invalid, a valid cropped version was imported.");
+                WynnBuild.displayErr(Component.translatable("wynnbuild.error.invalid_ability_code"));
             }
             List<String> abilityNames = validIds.stream().map(id -> Ability.getById(id, classType).displayName()).toList();
             return new SavableAbilityTree(abilityNames, classType);

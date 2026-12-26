@@ -69,19 +69,19 @@ public class Utils {
     }
 
     public static Component getItemPrintTemplate(String name, GearTier tier, String fullHash, String url) {
-        return Component.literal("\nItem is generated   ").withStyle(style -> style.withColor(ChatFormatting.DARK_AQUA))
+        return Component.translatable("wynnbuild.item.generated").withStyle(style -> style.withColor(ChatFormatting.DARK_AQUA))
                 .append(Component.literal(name).withStyle(style -> style.withColor(tier.getTextColor())))
                 .append(Component.literal("\n\n - ").withStyle(style -> style.withColor(ChatFormatting.GRAY)))
-                .append(Component.literal("COPY").withStyle(style -> style.withColor(ChatFormatting.GREEN)
+                .append(Component.translatable("wynnbuild.button.copy").withStyle(style -> style.withColor(ChatFormatting.GREEN)
                         .withHoverEvent(new HoverEvent.ShowText(Component.literal(url)))
                         .withClickEvent(new ClickEvent.CopyToClipboard(url))
                         .withUnderlined(true)))
                 .append(Component.literal("\n\n - ").withStyle(style -> style.withColor(ChatFormatting.GRAY)))
-                .append(Component.literal("OPEN").withStyle(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create(url)))
+                .append(Component.translatable("wynnbuild.button.open").withStyle(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create(url)))
                         .withUnderlined(true)
                         .withColor(ChatFormatting.RED)))
                 .append(Component.literal("\n\n - ").withStyle(style -> style.withColor(ChatFormatting.GRAY)))
-                .append(Component.literal("COPY HASH").withStyle(style -> style.withColor(ChatFormatting.YELLOW)
+                .append(Component.translatable("wynnbuild.button.copy_hash").withStyle(style -> style.withColor(ChatFormatting.YELLOW)
                         .withHoverEvent(new HoverEvent.ShowText(Component.literal(fullHash)))
                         .withClickEvent(new ClickEvent.CopyToClipboard(fullHash))
                         .withUnderlined(true)))

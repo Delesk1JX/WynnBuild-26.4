@@ -74,7 +74,7 @@ public class WynnBuild implements ModInitializer {
 
         if (Models.AbilityTree.getUnlockedAbilities().isEmpty() || forceRefetchAtree) {
             if (Models.AbilityTree.getUnlockedAbilities().isEmpty()) {
-                WynnBuild.message(Component.literal("Querying ability tree...").withStyle(style -> style.withColor(ChatFormatting.GRAY)));
+                WynnBuild.message(Component.translatable("wynnbuild.message.querying_ability_tree").withStyle(style -> style.withColor(ChatFormatting.GRAY)));
             }
             query.next(QueryStack.ContainerType.ATREE);
         }
@@ -85,8 +85,8 @@ public class WynnBuild implements ModInitializer {
         buildWithArgs(false);
     }
 
-    public static void displayErr(String errorMessage) {
-        WynnBuild.message(Component.literal(errorMessage).withStyle(style -> style.withColor(ChatFormatting.RED)));
+    public static void displayErr(Component errorMessage) {
+        WynnBuild.message(errorMessage.copy().withStyle(style -> style.withColor(ChatFormatting.RED)));
         McUtils.playSoundAmbient(SoundEvents.ANVIL_LAND);
     }
 

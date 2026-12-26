@@ -84,11 +84,11 @@ public class CommandRegistry {
         String loadoutName = context.getArgument("loadout_name", String.class);
         Loadout loadout = Services.loadout.loadouts.get().get(loadoutName);
         if (loadout == null) {
-            WynnBuild.displayErr("No loadout found with name " + loadoutName);
+            WynnBuild.displayErr(Component.translatable("wynnbuild.error.loadout_not_found", loadoutName));
             return 0;
         }
         if (loadout.type() != LoadoutType.BUILD) {
-            WynnBuild.displayErr("Loadout " + loadoutName + " is a " + loadout.type() + " loadout, not a build loadout");
+            WynnBuild.displayErr(Component.translatable("wynnbuild.error.not_build_loadout", loadoutName, loadout.type()));
             return 0;
         }
         Build.fromLoadout(loadout, precise == null ? getConfig().getPrecision() == 1 : precise).display();
@@ -97,10 +97,10 @@ public class CommandRegistry {
     }
 
     public static void showHelpMessage() {
-        WynnBuild.message(Component.literal("\tWelcome to WynnBuild! Instructions ")
-                .append(Component.literal("HERE").withStyle(style -> style.withUnderlined(true)
-                        .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click for Modrinth page")))
-                        .withClickEvent(new ClickEvent.OpenUrl(URI.create("https://modrinth.com/mod/wynnbuild")))))
+        WynnBuild.message(Component.translatable("wynnbuild.message.help",
+                        Component.translatable("wynnbuild.message.help.link").withStyle(style -> style.withUnderlined(true)
+                                .withHoverEvent(new HoverEvent.ShowText(Component.translatable("wynnbuild.message.help.hover")))
+                                .withClickEvent(new ClickEvent.OpenUrl(URI.create("https://modrinth.com/mod/wynnbuild")))))
                 .withStyle(style -> style.withColor(ChatFormatting.GOLD)));
     }
 
@@ -110,23 +110,22 @@ public class CommandRegistry {
 
     public static void toggleDebugNotifyClient() {
         WynnBuild.toggleDebug();
-        WynnBuild.message(Component.literal("Debug mode is now " + (WynnBuild.isDebug() ? "enabled" : "disabled")).withStyle(style -> style.withColor(WynnBuild.isDebug() ? ChatFormatting.GREEN : ChatFormatting.RED)));
+        boolean debug = WynnBuild.isDebug();
+        WynnBuild.message(Component.translatable(debug ? "wynnbuild.message.debug_enabled" : "wynnbuild.message.debug_disabled")
+                .withStyle(style -> style.withColor(debug ? ChatFormatting.GREEN : ChatFormatting.RED)));
     }
 
     public static void showIssueMsg() {
-        WynnBuild.message(Component.literal("If your build did not generate correctly, try ")
-                .append(Component.literal("reloading the cache").withStyle(style -> style.withUnderlined(true).withClickEvent(
-                        new ClickEvent.SuggestCommand("/build reloadcache"))))
-                .append(" or ")
-                .append(Component.literal("fetching the ability tree").withStyle(style -> style.withUnderlined(true).withClickEvent(
-                        new ClickEvent.SuggestCommand("/build readtree")
-                )))
-                .append(" and try again. If neither work or you have other issues, ")
-                .append(Component.literal("join the discord").withStyle(style -> style.withUnderlined(true).withClickEvent(
-                                new ClickEvent.OpenUrl(URI.create("https://discord.gg/5aPfDYGMKm")))
-                        .withHoverEvent(
-                                new HoverEvent.ShowText(Component.literal("https://discord.gg/5aPfDYGMKm"))))
-                ).withStyle(style -> style.withColor(ChatFormatting.GRAY)));
+        WynnBuild.message(Component.translatable("wynnbuild.message.issue",
+                        Component.translatable("wynnbuild.message.issue.reload_cache").withStyle(style -> style.withUnderlined(true).withClickEvent(
+                                new ClickEvent.SuggestCommand("/build reloadcache"))),
+                        Component.translatable("wynnbuild.message.issue.fetch_tree").withStyle(style -> style.withUnderlined(true).withClickEvent(
+                                new ClickEvent.SuggestCommand("/build readtree"))),
+                        Component.translatable("wynnbuild.message.issue.discord").withStyle(style -> style.withUnderlined(true).withClickEvent(
+                                        new ClickEvent.OpenUrl(URI.create("https://discord.gg/5aPfDYGMKm")))
+                                .withHoverEvent(
+                                        new HoverEvent.ShowText(Component.literal("https://discord.gg/5aPfDYGMKm")))))
+                .withStyle(style -> style.withColor(ChatFormatting.GRAY)));
     }
 
     public static ArgumentBuilder<FabricClientCommandSource, ?> importAbilityTreeCommand(String name) {
@@ -142,31 +141,22 @@ public class CommandRegistry {
                             String classTypeStr = context.getArgument("classType", String.class);
                             ClassType classType = ClassType.fromName(classTypeStr);
                             if (classType == ClassType.NONE) {
-                                WynnBuild.displayErr("Invalid class type: \"" + classTypeStr + "\"");
+                                WynnBuild.displayErr(Component.translatable("wynnbuild.error.invalid_class", classTypeStr));
                                 return 0;
                             }
                             String loadoutName = context.getArgument("loadout_name", String.class);
                             if (Services.loadout.hasLoadout(loadoutName)) {
-                                WynnBuild.displayErr("Loadout with name \"" + loadoutName + "\" already exists.");
+                                WynnBuild.displayErr(Component.translatable("wynnbuild.error.loadout_exists", loadoutName));
                                 return 0;
                             }
                             SavableAbilityTree abilityTree = Build.AbilityTree.decode(treeCode, classType);
                             Services.loadout.saveAbilityTreeLoadout(loadoutName, abilityTree);
 
-                            Component importMessage = Component.literal("\nImported ")
-                                    .withStyle(style -> style.withColor(ChatFormatting.GRAY))
-                                    .append(Component.literal(classType.getName())
-                                            .withStyle(style -> style.withColor(ChatFormatting.AQUA)))
-                                    .append(Component.literal(" tree under the name ")
-                                            .withStyle(style -> style.withColor(ChatFormatting.GRAY)))
-                                    .append(Component.literal(loadoutName)
-                                            .withStyle(style -> style.withColor(ChatFormatting.WHITE)))
-                                    .append(Component.literal(". Check it out inside the Wynntils ")
-                                            .withStyle(style -> style.withColor(ChatFormatting.GRAY)))
-                                    .append(Component.literal("Ability Tree Loadouts")
-                                            .withStyle(style -> style.withColor(ChatFormatting.GREEN)))
-                                    .append(Component.literal(".\n")
-                                            .withStyle(style -> style.withColor(ChatFormatting.GRAY)));
+                            Component importMessage = Component.translatable("wynnbuild.message.imported_tree",
+                                            Component.literal(classType.getName()).withStyle(style -> style.withColor(ChatFormatting.AQUA)),
+                                            Component.literal(loadoutName).withStyle(style -> style.withColor(ChatFormatting.WHITE)),
+                                            Component.translatable("wynnbuild.message.imported_tree.link").withStyle(style -> style.withColor(ChatFormatting.GREEN)))
+                                    .withStyle(style -> style.withColor(ChatFormatting.GRAY));
                             WynnBuild.message(importMessage);
                             return 1;
                         }))));
@@ -185,11 +175,11 @@ public class CommandRegistry {
                             String loadoutName = context.getArgument("loadout_name", String.class);
                             Loadout loadout = Services.loadout.loadouts.get().get(loadoutName);
                             if (loadout == null) {
-                                WynnBuild.displayErr("No loadout found with name " + loadoutName);
+                                WynnBuild.displayErr(Component.translatable("wynnbuild.error.loadout_not_found", loadoutName));
                                 return 0;
                             }
                             if (loadout.type() != LoadoutType.BUILD && loadout.type() != LoadoutType.ABILITY_TREE) {
-                                WynnBuild.displayErr("Loadout " + loadoutName + " is a " + loadout.type() + " loadout, not a build loadout");
+                                WynnBuild.displayErr(Component.translatable("wynnbuild.error.not_build_loadout", loadoutName, loadout.type()));
                                 return 0;
                             }
 
@@ -201,39 +191,24 @@ public class CommandRegistry {
     }
 
     private static void showSuccessfulAtreeEncoding(String encodedStr, String loadoutName) {
-        Component message = Component.literal("\nExported loadout ")
-                .withStyle(style -> style.withColor(ChatFormatting.GREEN))
-                .append(Component.literal(loadoutName)
-                        .withStyle(style -> style.withColor(ChatFormatting.WHITE)))
-                .append(Component.literal("\n"))
-                .append(Component.literal("Encoded Hash: ")
-                        .withStyle(style -> style.withColor(ChatFormatting.GRAY)))
-                .append(Component.literal(encodedStr)
-                        .withStyle(style -> style.withColor(ChatFormatting.YELLOW)))
-                .append(Component.literal("\n"))
-                .append(Component.literal("[ Copy Hash ]")
-                        .withStyle(style -> style
-                                .withColor(ChatFormatting.AQUA)
-                                .withBold(true)
-                                .withUnderlined(true)
-                                .withHoverEvent(new HoverEvent.ShowText(
-                                        Component.literal("Click to copy to clipboard")
-                                                .withStyle(s -> s.withColor(ChatFormatting.WHITE))
-                                ))
-                                .withClickEvent(new ClickEvent.CopyToClipboard(encodedStr))
-                        )
-                )
-                .append(Component.literal("\n"))
-                .append(Component.literal("Paste this hash into the ")
-                        .withStyle(style -> style.withColor(ChatFormatting.GRAY)))
-                .append(Component.literal("Ability Tree")
-                        .withStyle(style -> style.withColor(ChatFormatting.WHITE)))
-                .append(Component.literal(" section on the ")
-                        .withStyle(style -> style.withColor(ChatFormatting.GRAY)))
-                .append(Component.literal("WynnBuilder")
-                        .withStyle(style -> style.withColor(ChatFormatting.GREEN)))
-                .append(Component.literal(" website.\n")
-                        .withStyle(style -> style.withColor(ChatFormatting.GRAY)));
+        Component copyHash = Component.translatable("wynnbuild.message.copy_hash")
+                .withStyle(style -> style
+                        .withColor(ChatFormatting.AQUA)
+                        .withBold(true)
+                        .withUnderlined(true)
+                        .withHoverEvent(new HoverEvent.ShowText(
+                                Component.translatable("wynnbuild.message.copy_hash.hover")
+                                        .withStyle(s -> s.withColor(ChatFormatting.WHITE))
+                        ))
+                        .withClickEvent(new ClickEvent.CopyToClipboard(encodedStr)));
+
+        Component message = Component.translatable("wynnbuild.message.exported_tree",
+                        Component.literal(loadoutName).withStyle(style -> style.withColor(ChatFormatting.WHITE)),
+                        Component.literal(encodedStr).withStyle(style -> style.withColor(ChatFormatting.YELLOW)),
+                        copyHash,
+                        Component.translatable("wynnbuild.message.paste_hash.link").withStyle(style -> style.withColor(ChatFormatting.WHITE)),
+                        Component.literal("WynnBuilder").withStyle(style -> style.withColor(ChatFormatting.GREEN)))
+                .withStyle(style -> style.withColor(ChatFormatting.GRAY));
         WynnBuild.message(message);
     }
 }
